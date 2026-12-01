@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""groupthinQ dashboard: usage, tickets, agents, worktrees and spend in one terminal.
+"""groundhog-agency dashboard: usage, tickets, agents, worktrees and spend in one terminal.
 
     python3 .claude/hooks/dash.py           live view, refreshes every 5s; Ctrl-C quits
     python3 .claude/hooks/dash.py --once    print one snapshot
     python3 .claude/hooks/dash.py up        tmux: Claude Code (orchestrator) left, dashboard right
     python3 .claude/hooks/dash.py up --code-mode   the same, with experimental Code Mode on
 
-Reads local files, plus `gh issue list` and `git worktree list` once a minute.
+Reads local files, plus `agent-gh`/`gh issue list` and `git worktree list` once a minute.
 Uses no Claude tokens. Stdlib only.
 """
 
