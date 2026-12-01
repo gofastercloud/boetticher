@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""groupthinQ cost tooling: context guard, cost ledger and spend report.
+"""groundhog-agency cost tooling: context guard, cost ledger and spend report.
 
 Stdlib only, so hooks run with plain `python3` and no install step.
 
@@ -28,7 +28,7 @@ from __future__ import annotations
 import sys
 
 if sys.version_info < (3, 9):  # noqa: UP036 (the hook may run on any python3 on PATH)
-    print("groupthinQ hooks need Python 3.9 or later", file=sys.stderr)
+    print("groundhog-agency hooks need Python 3.9 or later", file=sys.stderr)
     sys.exit(2 if sys.argv[1:2] == ["pretool"] else 0)  # exit 2 blocks the tool call
 
 import argparse
@@ -436,7 +436,7 @@ def guard_decision(state: MainState, now: float, already_warned_idle: bool) -> t
         usd = Request(state.model, now, 0, 0, state.ctx, 0, 0).usd
         return (
             "block",
-            f"groupthinQ: idle {idle:.0f} min with {k}k context. The prompt cache has expired, "
+            f"groundhog-agency: idle {idle:.0f} min with {k}k context. The prompt cache has expired, "
             f"so this prompt re-writes ~{k}k tokens (~${usd:.2f} API-equivalent). "
             "Cheaper: /clear and start fresh (the SessionStart hook reloads STATUS.md). "
             "Resend the prompt to continue anyway.",
@@ -444,14 +444,14 @@ def guard_decision(state: MainState, now: float, already_warned_idle: bool) -> t
     if state.ctx >= hard:
         return (
             "context",
-            f"[groupthinQ] Main context is {k}k tokens (hard limit {hard // 1000}k). Every turn "
+            f"[groundhog-agency] Main context is {k}k tokens (hard limit {hard // 1000}k). Every turn "
             "re-reads all of it. Finish only the current step, run /handoff, then ask the "
             "maintainer to /clear.",
         )
     if state.ctx >= soft:
         return (
             "context",
-            f"[groupthinQ] Main context is {k}k tokens. Delegate reading to subagents and plan to "
+            f"[groundhog-agency] Main context is {k}k tokens. Delegate reading to subagents and plan to "
             f"/handoff before {hard // 1000}k.",
         )
     return ("none", "")
@@ -483,7 +483,7 @@ def cmd_guard(_: argparse.Namespace) -> int:
     try:
         gated = _usage_gate_prompt(data)
     except Exception as exc:  # fail closed: the usage stop must not silently switch off
-        gated = {"decision": "block", "reason": f"groupthinQ: the usage check failed ({exc}). Fix or "
+        gated = {"decision": "block", "reason": f"groundhog-agency: the usage check failed ({exc}). Fix or "
                  "remove .agency/ in your own terminal, then resend."}  # fmt: skip
     if gated is not None:
         print(json.dumps(gated))
@@ -528,7 +528,7 @@ STATUS_MAX_LINES = 60
 
 
 FALLBACK_BRIEF = (
-    "[groupthinQ] The orchestrator brief could not be loaded. Rules still apply: never merge or "
+    "[groundhog-agency] The orchestrator brief could not be loaded. Rules still apply: never merge or "
     "push to main, at most 3 tickets in flight, every change reviewed by the reviewer agent, "
     "ask the maintainer before anything destructive."
 )
@@ -571,7 +571,7 @@ def cmd_brief(_: argparse.Namespace) -> int:
     try:
         text = build_brief(_project(data))
     except Exception as exc:  # fail safe: still inject the core rules
-        print(f"groupthinQ brief: {exc}", file=sys.stderr)
+        print(f"groundhog-agency brief: {exc}", file=sys.stderr)
         text = FALLBACK_BRIEF
     out = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}
     print(json.dumps(out))
@@ -591,13 +591,16 @@ def cmd_ledger(args: argparse.Namespace) -> int:
         else:
             d = agency_dir(project)
             if d is None:
-                print("groupthinQ ledger: .agency is a symlink or outside the project", file=sys.stderr)
+                print(
+                    "groundhog-agency ledger: .agency is a symlink or outside the project",
+                    file=sys.stderr,
+                )
                 return 0
             ledger = d / "ledger.csv"
         rows = [chain_row(c, now) | {"project": project.name} for c in load_session(Path(path))]
         append_ledger(ledger, rows)
     except (OSError, ValueError) as exc:  # never break session exit over the ledger
-        print(f"groupthinQ ledger: {exc}", file=sys.stderr)
+        print(f"groundhog-agency ledger: {exc}", file=sys.stderr)
     return 0
 
 
@@ -617,7 +620,7 @@ RESUME_PROMPT = (
 )
 WINDOW_LABELS = {"five_hour": "5h", "seven_day": "7d", "spend_limit": "spend"}
 MAX_WINDOW_S = 8 * 86400
-SUBAGENT_TYPES = {"implementer", "reviewer", "scout"}
+SUBAGENT_TYPES = {"implementer", "reviewer", "scout", "researcher"}
 
 
 def is_subagent(data: dict[str, object]) -> bool:
@@ -850,7 +853,7 @@ def _usage_gate_prompt(data: dict[str, object]) -> dict[str, object] | None:
     if OVERRIDE_RE.match(str(data.get("prompt", "")).lstrip()):
         d = agency_dir(project)
         if d is None:
-            return {"decision": "block", "reason": "groupthinQ: can't record the override because "
+            return {"decision": "block", "reason": "groundhog-agency: can't record the override because "
                     ".agency is a symlink or outside the project. Fix .agency first."}  # fmt: skip
         _write_atomic(d, OVERRIDE_MARKER, str(now))
         line = f"{datetime.fromtimestamp(now).isoformat(timespec='seconds')}\t{_session_key(data)}\t"
@@ -860,13 +863,15 @@ def _usage_gate_prompt(data: dict[str, object]) -> dict[str, object] | None:
         return {
             "hookSpecificOutput": {
                 "hookEventName": "UserPromptSubmit",
-                "additionalContext": f"[groupthinQ] The maintainer overrode the usage pause for {minutes} "
-                f"min: {pause.describe()}. Keep this turn short and start no new tickets.",
+                "additionalContext": (
+                    f"[groundhog-agency] The maintainer overrode the usage pause for {minutes} "
+                    f"min: {pause.describe()}. Keep this turn short and start no new tickets."
+                ),
             }
         }
     return {
         "decision": "block",
-        "reason": f"groupthinQ: paused, {pause.describe()}. This protects your Claude usage outside "
+        "reason": f"groundhog-agency: paused, {pause.describe()}. This protects your Claude usage outside "
         "the agency. Start the prompt with `override:` to run it anyway "
         f"(lifts the pause for {minutes} min).",
     }
@@ -886,7 +891,7 @@ def cmd_posttool(_: argparse.Namespace) -> int:
         if pause and pause.resume_at and d and is_resume_call(tool_input, pause):
             _write_atomic(d, SCHEDULED_PREFIX + _session_key(data), str(int(pause.resume_at)))
     except (OSError, UsageStateError) as exc:
-        print(f"groupthinQ posttool: {exc}", file=sys.stderr)
+        print(f"groundhog-agency posttool: {exc}", file=sys.stderr)
     return 0
 
 
@@ -903,7 +908,7 @@ def cmd_statusline(_: argparse.Namespace) -> int:
         else:
             pause = pause_state(project, now)
     except (OSError, UsageStateError) as exc:
-        print(f"groupthinQ statusline: {exc}", file=sys.stderr)
+        print(f"groundhog-agency statusline: {exc}", file=sys.stderr)
         flags.append("usage not saved")
         pause = pause_from_windows(live)
     parts = (["PAUSED"] if pause else []) + flags + [f"{w.label} {w.pct:.0f}%" for w in live]
@@ -913,7 +918,7 @@ def cmd_statusline(_: argparse.Namespace) -> int:
     cost = data.get("cost")
     if isinstance(cost, dict) and cost.get("total_cost_usd") is not None:
         parts.append(f"${_num(cost.get('total_cost_usd')):.2f}")
-    print(" · ".join(parts) or "groupthinQ")
+    print(" · ".join(parts) or "groundhog-agency")
     return 0
 
 
@@ -959,16 +964,37 @@ GH_MAIN_DENY = re.compile(
     r"|repo\s+(?:delete|edit|rename|archive|set-default))\b"
 )
 PUSH_BAD_FLAGS = {"--force", "--force-with-lease", "--force-if-includes", "--delete", "--mirror",
-                  "--all", "--tags", "--prune", "--no-verify"}  # fmt: skip
+                  "--all", "--tags", "--prune", "--no-verify", "--repo", "--receive-pack",
+                  "--exec"}  # fmt: skip
+PUSH_REMOTE = "origin"  # the only remote the orchestrator may push to
 SEGMENT_SPLIT = re.compile(r"[;\n]|&&|\|\|?")
 
 
-def _path_arg(tool_input: dict[str, object]) -> str:
+def _raw_path_arg(tool_input: dict[str, object]) -> str:
     for key in ("file_path", "notebook_path", "path"):
         v = tool_input.get(key)
         if isinstance(v, str) and v:
             return os.path.expanduser(v)
     return ""
+
+
+def _path_arg(tool_input: dict[str, object]) -> str:
+    raw = _raw_path_arg(tool_input)
+    return os.path.normpath(raw) if raw else ""
+
+
+def _path_candidates(tool_input: dict[str, object]) -> list[str]:
+    """Normalised path plus its symlink-resolved target so `..` and links can't bypass guards."""
+    raw = _raw_path_arg(tool_input)
+    if not raw:
+        return []
+    norm = os.path.normpath(raw)
+    out = [norm]
+    with suppress(OSError, ValueError):
+        real = os.path.realpath(raw)
+        if real not in out:
+            out.append(real)
+    return out
 
 
 def subagent_tool_denial(tool: str, tool_input: dict[str, object]) -> str | None:
@@ -979,12 +1005,14 @@ def subagent_tool_denial(tool: str, tool_input: dict[str, object]) -> str | None
     instructions. The command checks are a tripwire for accidents and naive
     injections, not a boundary: the sandbox and the permission rules are.
     """
-    path = _path_arg(tool_input)
-    if CRED_PATH.search(path):
-        return f"subagents may not read or write credentials ({path})"
+    paths = _path_candidates(tool_input)
+    for path in paths:
+        if CRED_PATH.search(path):
+            return f"subagents may not read or write credentials ({path})"
     if tool in {"Edit", "Write", "MultiEdit", "NotebookEdit"}:
-        if PROTECTED_PATH.search(path):
-            return f"subagents may not edit {path}: only the maintainer changes the harness, git and CI"
+        for path in paths:
+            if PROTECTED_PATH.search(path):
+                return f"subagents may not edit {path}: only the maintainer changes the harness, git and CI"
         return None
     if tool != "Bash":
         return None
@@ -1040,20 +1068,33 @@ def push_denial(segment: str, project: Path) -> str | None:
         return "can't parse this git push; use `git push -u origin <ticket-branch>`"
     if "push" not in toks:
         return "write the push plainly: `git push -u origin <ticket-branch>`"
-    args = toks[toks.index("push") + 1 :]
+    push_idx = toks.index("push")
+    for a in toks[:push_idx]:
+        if (a.startswith("-c") and not a.startswith("--")) or a.split("=")[0] == "--config-env":
+            return f"`{a}` is not allowed before `git push`"
+    args = toks[push_idx + 1 :]
     for a in args:
-        if a.split("=")[0] in PUSH_BAD_FLAGS or (a.startswith("-") and not a.startswith("--") and "f" in a):
+        if a.split("=")[0] in PUSH_BAD_FLAGS or (
+            a.startswith("-") and not a.startswith("--") and any(ch in a[1:] for ch in ("f", "d"))
+        ):
             return f"`{a}` is not allowed on a push"
     pos = [a for a in args if not a.startswith("-")]
     if len(pos) < 2:
         return "name the remote and branch: `git push -u origin <ticket-branch>`"
+    if pos[0] != PUSH_REMOTE:
+        return f"push only to `{PUSH_REMOTE}` by name, not `{pos[0]}`: `git push -u {PUSH_REMOTE} <branch>`"
     default = default_branch(project)
     for ref in pos[1:]:
-        src, _, dst = ref.lstrip("+").rpartition(":") if ":" in ref else ("", "", ref.lstrip("+"))
-        src = src or dst
         if ref.startswith("+"):
             return "force refspecs (`+`) are not allowed"
-        if dst.removeprefix("refs/heads/") in {default, "main", "master", "HEAD", ""} or src == "HEAD":
+        if ref.startswith(":"):
+            return "deletion refspecs (`:<branch>`) are not allowed"
+        src, _, dst = ref.rpartition(":") if ":" in ref else (ref, "", ref)
+        if (
+            dst.removeprefix("refs/heads/") in {default, "main", "master", "HEAD", "@", ""}
+            or src.removeprefix("refs/heads/") in {"HEAD", "@"}
+            or src.startswith(("HEAD~", "HEAD^", "HEAD{", "@~", "@^", "@{"))
+        ):
             return f"never push to the default branch ({default}) or HEAD; push the ticket branch by name"
         try:
             problems = diff_problems(project, f"origin/{default}", src)
@@ -1061,6 +1102,32 @@ def push_denial(segment: str, project: Path) -> str | None:
             return f"couldn't check {src} before pushing ({exc}); label the ticket needs-human"
         if problems:
             return f"{src} touches what only the maintainer may change: " + "; ".join(problems[:5])
+    return None
+
+
+AGENT_GH_MERGE = re.compile(r"\bagent-gh\b.*\bpr\s+merge\b")
+AGENT_GH_ISSUE_EDIT = re.compile(r"\bagent-gh\b.*\bissue\s+edit\b")
+ISSUE_EDIT_CONTENT_FLAGS = ("--body", "--body-file", "--title", "-b", "-F", "-t")
+
+
+def agent_gh_denial(segment: str) -> str | None:
+    """Merges only hand off to GitHub auto-merge (required checks gate them), never bypass
+    rules, and the orchestrator never rewrites an issue's text, which later runs trust."""
+    try:
+        toks = shlex.split(segment)
+    except ValueError:
+        toks = segment.split()
+    if AGENT_GH_MERGE.search(segment):
+        if any(t.split("=")[0] == "--admin" for t in toks):
+            return "`--admin` bypasses branch rules; never use it"
+        if "--auto" not in toks or "--squash" not in toks:
+            return (
+                "merge with `agent-gh pr merge --squash --auto --delete-branch <pr>` so GitHub waits for CI"
+            )
+    if AGENT_GH_ISSUE_EDIT.search(segment):
+        for t in toks:
+            if t.split("=")[0] in ISSUE_EDIT_CONTENT_FLAGS:
+                return "edit issue labels only; add links or notes with `agent-gh issue comment`"
     return None
 
 
@@ -1072,6 +1139,10 @@ def main_tool_denial(tool: str, tool_input: dict[str, object], project: Path) ->
     m = GH_MAIN_DENY.search(cmd)
     if m:
         return f"`{m.group(0)}` is the maintainer's job"
+    for segment in SEGMENT_SPLIT.split(cmd):
+        reason = agent_gh_denial(segment)
+        if reason:
+            return reason
     for segment in SEGMENT_SPLIT.split(cmd):
         if GIT_PUSH.search(segment):
             reason = push_denial(segment, project)
@@ -1117,7 +1188,7 @@ def cmd_pretool(_: argparse.Namespace) -> int:
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
                 "permissionDecision": "deny",
-                "permissionDecisionReason": f"groupthinQ: {reason}",
+                "permissionDecisionReason": f"groundhog-agency: {reason}",
             }
         }
         print(json.dumps(out))
@@ -1300,7 +1371,9 @@ def cmd_metrics(args: argparse.Namespace) -> int:
 
 def _pretool_failsafe(exc: BaseException) -> int:
     """pretool must fail closed: a crashing hook would otherwise let the tool call through."""
-    reason = f"groupthinQ: the pretool hook failed ({type(exc).__name__}: {exc}); fix it before continuing"
+    reason = (
+        f"groundhog-agency: the pretool hook failed ({type(exc).__name__}: {exc}); fix it before continuing"
+    )
     out = {
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
