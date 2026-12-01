@@ -21,6 +21,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ./agy_hooks.py pretool-write",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -31,6 +41,16 @@
             "type": "command",
             "command": "python3 -I ./agy_hooks.py posttool",
             "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "read_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ./agy_hooks.py posttool-read",
+            "timeout": 10
           }
         ]
       }
