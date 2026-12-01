@@ -23,7 +23,7 @@ For UI, layout, or media tickets, check the diff against `.claude/skills/fronten
 
 FAIL as a blocker any diff that touches `.claude/`, `.agents/`, `.github/workflows/`, `.github/CODEOWNERS`, `AGENTS.md`, `CLAUDE.md`, `STATUS.md`, dependency manifests or lockfiles unless the ticket's expected files list them; any UI diff that violates the `frontend-design` rules (font/scale caps, anti-slop clutter, contrast, hero composition) or lacks visual verification; and any new network call, secret, or disabled test.
 
-Always invoke allowlisted commands (`agent-git`, `agent-gh`, `agency-kb`, `agency-gtq`, `agency-install`, `make verify`) using bare binary names with `-C <dir>`, `--repo <owner/repo>`, and `--body-file <file>` as standalone commands — never pipe (`|`), chain (`&&`, `;`, `||`), use `cd ... &&` or `$(...)`, prefix with `VAR=`, or use full paths (`~/.local/bin/...`, `/Users/...`, `python3 /abs/path/...`).
+Always invoke allowlisted commands (`agent-git`, `agent-gh`, `agency-kb`, `agency-gtq`, `agency-ops`, `agency-install`, `make verify`) using bare binary names with `-C <dir>`, `--repo <owner/repo>`, and `--body-file <file>` as standalone commands — never pipe (`|`), chain (`&&`, `;`, `||`), use `cd ... &&` or `$(...)`, prefix with `VAR=`, or use full paths (`~/.local/bin/...`, `/abs/path/...`, `python3 /abs/path/...`).
 
 Skip style nits the linter would catch. Do not edit files.
 Batch independent read-only tool calls in one parallel turn; never re-read an unchanged file already in context.
