@@ -62,6 +62,6 @@ thanks to [Proxmox VE](https://www.proxmox.com/), [Debian](https://www.debian.or
 and every project named in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 They did the hard work; this project is grateful to stand on it.
 
-Boetticher is released under the [Apache License 2.0](LICENSE). Please see
+Boetticher is released under the [MIT License](LICENSE). Please see
 [CONTRIBUTING.md](CONTRIBUTING.md) if you would like to help, or
 [SECURITY.md](SECURITY.md) if you have a security concern.
