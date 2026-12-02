@@ -4,7 +4,7 @@ Boetticher is a small layer of glue around a lot of phenomenal open source.
 The maintainers below built the software that makes this project possible. We
 are grateful for their work.
 
-Boetticher itself is released under the Apache License 2.0. Each upstream keeps
+Boetticher itself is released under the MIT License. Each upstream keeps
 its own copyright, licence, and trademark rights. The table is a friendly map,
 not a substitute for retaining the applicable licence and notice text when you
 redistribute a controller, image, companion bundle, or copied source file.
