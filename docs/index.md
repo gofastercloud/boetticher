@@ -80,6 +80,8 @@ description: Turn a clean Proxmox host into a useful, friendly, properly wired h
 
 Boetticher is the small connector between a pile of fantastic open-source work. Huge thanks to the maintainers of [Proxmox VE](https://www.proxmox.com/), [Debian](https://www.debian.org/), [Ansible](https://www.ansible.com/), [OpenWrt](https://openwrt.org/), [Stubby](https://github.com/getdnsapi/stubby), [Quad9](https://quad9.net/), [WireGuard](https://www.wireguard.com/), and every project in the [third-party notices](https://github.com/gofastercloud/boetticher/blob/main/THIRD_PARTY_NOTICES.md). They did the hard work; this project is delighted to stand on it.
 
+Boetticher is released under the [MIT License](https://github.com/gofastercloud/boetticher/blob/main/LICENSE).
+
 ## Engineering records
 
 These pages are retained as historical records of earlier spikes and reviews.
