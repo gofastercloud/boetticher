@@ -1,7 +1,7 @@
 # Security policy
 
 Boetticher touches network boundaries, credentials, host access, backups, and
-recovery. If you think you found a vulnerability, thank you—please tell us
+recovery. If you think you found a vulnerability, thank you. Please tell us
 privately so we can work on it without putting anyone else's lab at risk.
 
 ## How to report something

@@ -24,22 +24,22 @@ Apply requires enabled DNS and DHCP, the exact Host substrate, and the pinned
 Host-native image builder. Repeating apply after native runtime, provider, and
 intent agreement is a no-op.
 
-Apply reads an auth key only after confirmation, from the operator supplied
+Apply reads an auth key only after confirmation, from the operator-supplied
 `--auth-key-file`. The file must be a private regular non-symlink and is
-bounded to 16 KiB. The key is streamed to the guest for enrollment and is not
-stored in `lab.yml`, the Controller package, or logs. Existing enrollment is
-reused; a supplied key is ignored unless native status requires enrollment.
+bounded to 16 KiB. The key is streamed to the guest for enrolment and is not
+stored in `lab.yml`, the Controller package, or logs. Existing enrolment is
+reused; a supplied key is ignored unless native status requires enrolment.
 
 Apply first verifies the exact owned guest configuration and its persistent
 runtime assets. If the guest exists but its policy or `tailscaled` runtime is
 stopped or incomplete, apply repairs that runtime before attempting
-enrollment. Host transport failures and ownership mismatches remain fatal.
-When native status reports `NeedsLogin`, apply requires a fresh authorized key;
+enrolment. Host transport failures and ownership mismatches remain fatal.
+When native status reports `NeedsLogin`, apply requires a fresh authorised key;
 the key is never inferred from a failed runtime probe.
 
 The guest policy is fail-closed. It permits only the reference SERVERS and
 TRUSTED routed destinations and gateway DNS/NTP, while denying HOME, INFRA,
-MGMT, SANDBOX, TRANSIT neighbors, unallocated ranges, Internet destinations,
+MGMT, SANDBOX, TRANSIT neighbours, unallocated ranges, Internet destinations,
 and IPv6. Tailscale coordination uses its encrypted TCP 80 transport with TCP
 443 fallback; both ports are scoped to the Tailnet guest's control egress.
 Native status verifies the loaded policy, TUN, exact preferences,

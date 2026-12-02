@@ -9,6 +9,6 @@ it never presents software transcoding as GPU acceleration.
 
 The remaining prerequisite is physical Proxmox configuration: the Intel iGPU
 must be passed through to VM 290 and the guest must boot with `/dev/dri` and
-the expected render node. This slice does not change Proxmox PCI assignment,
+the expected render node. Boetticher does not change Proxmox PCI assignment,
 kernel/IOMMU settings, or live systems. After passthrough, rerun the normal
 media apply and verify Jellyfin's Dashboard playback reports VA-API.

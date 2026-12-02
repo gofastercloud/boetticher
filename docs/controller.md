@@ -8,7 +8,7 @@ description: Prepare the local Boetticher Controller.
 # The local controller
 
 The Controller is the only supported operator entry point. Bootstrap it first,
-then use the Host commands below to enroll, apply, inspect, and recover the
+then use the Host commands below to enrol, apply, inspect, and recover the
 Proxmox Host.
 
 ## Supported starting point
@@ -179,7 +179,7 @@ awk '$1 == "192.168.4.5" && $2 == "ssh-ed25519" { print $2 " " $3; exit }' \
 
 If the file is hashed or has multiple ambiguous records, stop and verify the
 record manually through the trusted Mac/console rather than guessing. To
-authorize the Controller, inspect the Host's effective `AuthorizedKeysFile`
+authorise the Controller, inspect the Host's effective `AuthorizedKeysFile`
 through the trusted Mac session and append the key printed by
 `host show-public-key` idempotently to that existing root key file; do not
 replace other recovery keys.
@@ -195,7 +195,6 @@ Mac/root access remains the recovery path.
 
 ## Status daemon and peripherals
 
-This section is the canonical description of the Controller peripherals.
 Blinkt, StreamDeck, display, and kiosk hardware are Controller implementation
 details, never Module namespaces.
 
@@ -313,28 +312,31 @@ SERVER   -         -       BACK      REFRESH
 
 `ST-LAB` runs one manual speedtest from inside the LAB through the firewall's
 ordinary WAN egress. The Host helper creates a temporary owned namespace
-(`bt4s-lab`, host veth `bt4s-lab-h`) as an access port on exactly the SERVERS
-VLAN (untagged, PVID, with the bridge default VLAN 1 removed) with an address
-from the reserved `.250-.254` probe space, which is outside the VPN-protected
-`.224/28` range, and resolves names through the SERVERS gateway like any LAB
-client. It streams one progress line per phase over the strict Host SSH
-transport. While the test runs the key is blue and shows the phase or the live
+(`bt4s-lab`, host veth `bt4s-lab-h`) as an access port on the SERVERS VLAN
+(untagged, PVID, with the bridge default VLAN 1 removed) with an address from
+the reserved `.250-.254` probe space, outside the VPN-protected `.224/28`
+range. It resolves names through the SERVERS gateway like any LAB client and
+streams one progress line per phase over the strict Host SSH transport.
+
+While the test runs, the key is blue and shows the phase or the live
 download/upload rate; PING, DOWN, UP, and SERVER show the split figures. The
-finished result stays on the keys, with its completion time, until the next
-run, including after navigating away; a failure shows `FAILED` and the reason
-scrolls on SERVER. A second press while running shows `BUSY`; a press during
-the hourly NET sample shows `HOURLY`, and with no firewall configured shows
+finished result stays on the keys with its completion time until the next run,
+including after navigating away; a failure shows `FAILED` and scrolls the
+reason on SERVER. A second press while running shows `BUSY`, a press during the
+hourly NET sample shows `HOURLY`, and with no firewall configured it shows
 `NO FW`. The hourly sample waits while a manual run is active, manual results
-never feed the NET/Blinkt throughput figure, and the helper shares the
-firewall packet-test lock so the two never run together. Each run removes its
-fixture with a fresh cleanup budget, removes an owned leftover from an
-interrupted run before starting (reported on SERVER), and reports a cleanup
-failure as a failed run. Ownership is proven by the reserved namespace and a
-host veth whose peer is that namespace's `eth0`; a leftover at any point of
-setup (not yet on vmbr1, still carrying VLAN 1) is recognised, while another
-bridge, another VLAN, a non-SERVERS address, or a same-named foreign link is
-refused and left in place. Recovery without starting a test uses the existing
-native cleanup surface, which also needs no healthy firewall provider:
+never feed the NET/Blinkt throughput figure, and the helper shares the firewall
+packet-test lock so the two never run together.
+
+Each run removes its fixture with a fresh cleanup budget, clears an owned
+leftover from an interrupted run before starting (reported on SERVER), and
+reports a cleanup failure as a failed run. Ownership is proven by the reserved
+namespace and a host veth whose peer is that namespace's `eth0`; a leftover at
+any point of setup (not yet on `vmbr1`, still carrying VLAN 1) is recognised,
+while another bridge, another VLAN, a non-SERVERS address, or a same-named
+foreign link is refused and left in place. Recovery without starting a test
+uses the existing native cleanup surface, which does not need a healthy
+firewall provider:
 
 ```text
 sudo boetticher module firewall test --cleanup-only --yes
@@ -461,7 +463,7 @@ Only single-line `ed25519`, `ecdsa`, and `rsa` keys without embedded
 `authorized_keys` options are accepted.
 
 Inspect the configured state on the Pi (prints key type, SHA256 fingerprint,
-and comment—never raw key material):
+and comment, never raw key material):
 
 ```sh
 sudo boetticher controller agent-access status
@@ -480,7 +482,7 @@ subcommand directly, for example `agent-lab host status --details` or
 ### Tiers, policy, and hard denials
 
 By default (and whenever `/etc/boetticher/agent-policy.yml` is absent), the
-broker permits only **Tier 1** read-only commands:
+broker permits only Tier 1 read-only commands:
 
 - `controller status [--operator USER]`
 - `host status [--details]`, `host plan-storage`, `host list-systems`,
@@ -494,11 +496,11 @@ broker permits only **Tier 1** read-only commands:
 - `module dns list-records`, `module dhcp list-reservations`, and
   `module dhcp list-leases [--details]`
 - `module logging query` with bounded flags (`--host`, `--unit`, `--level`,
-  `--since` up to `168h`, `--limit` `1`–`500`)
+  `--since` up to `168h`, `--limit` `1` to `500`)
 - `module monitoring incidents list [--json]` and
   `module monitoring incidents show <id> [--json]`
 
-To opt into **Tier 2** active-test or mutation capabilities, edit the
+To opt into Tier 2 active-test or mutation capabilities, edit the
 root-owned `/etc/boetticher/agent-policy.yml` on the Pi. The broker rejects
 symlinks, non-regular files, non-root ownership, group/world-writable modes,
 and unknown YAML fields:
@@ -512,7 +514,7 @@ tier2:
   module_apply: []          # subset of: firewall, dns, dhcp, observability, vpn, tailnet, media
 ```
 
-The following are **always hard-denied** and cannot be enabled by policy:
+The following are always hard-denied and cannot be enabled by policy:
 
 - Any `teardown` or `secrets` subcommand, or any argument referencing
   `install.sh`
@@ -577,8 +579,8 @@ journald at 32 MiB persistent and 16 MiB runtime limits, and rotates bootstrap
 logs daily for seven files.
 
 log2ram uses the signed Azlux Trixie repository with its pinned public key and a
-128 MiB RAM-backed `/var/log`. It is not a backup: logs not synchronized before
-a sudden power loss can be lost. The native log2ram service and synchronization
+128 MiB RAM-backed `/var/log`. It is not a backup: logs not synchronised before
+a sudden power loss can be lost. The native log2ram service and synchronisation
 timer remain responsible for persistence; bootstrap never forces a live
 unmount or reboot.
 
