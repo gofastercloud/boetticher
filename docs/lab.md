@@ -5,7 +5,7 @@ section: lab
 description: The Boetticher Controller, Host, and Module boundary.
 ---
 
-# Your lab, demystified
+# How the lab fits together
 
 ## Reference topology
 
@@ -47,9 +47,9 @@ The Controller's local status daemon owns the optional Blinkt and StreamDeck
 and renders shared capability facts as a lightweight convenience, not a
 monitoring or qualification system. Its connectivity and speedtest checks run
 from the enrolled Host over the existing strict SSH relationship and never
-change Host state. The layouts and states are described once, in the
+change Host state. The layouts and states are described in the
 [Controller guide](controller.html#status-daemon-and-peripherals). Blinkt,
-StreamDeck, display, and kiosk behavior remain Controller implementation
+StreamDeck, display, and kiosk behaviour remain Controller implementation
 details rather than Module namespaces.
 
 ## Host configuration
@@ -67,11 +67,11 @@ Host apply owns three focused internal concerns under one operator action:
 3. the internal VLAN-aware virtual bridge.
 
 Each concern inspects native state first. Exact state is a no-op, safely absent
-state can be created, recognized Boetticher-owned partial state can be resumed,
+state can be created, recognised Boetticher-owned partial state can be resumed,
 and conflicting or ambiguous state stops without mutation.
 
 The baseline configures only the known Proxmox `no-subscription` repository
-policy, required Host prerequisites, headless power behavior, and the
+policy, required Host prerequisites, headless power behaviour, and the
 release-built Host speedtest helper. The same role explicitly enables and
 starts the required Proxmox services (`pve-cluster`, `pvedaemon`, `pvestatd`,
 and `pveproxy`) so they return after reboot. It never upgrades or reboots
@@ -99,10 +99,9 @@ The six VLAN numbers are Host configuration. The firewall capability
 consumes this substrate and provides the virtual gateways and IPv4 policy; it
 does not create or repair `vmbr1`.
 Physical LAB networking is Host-owned and remains outside the Module namespace.
-The current reference architecture is IPv4-only;
-IPv6 forwarding and security policy are reserved for explicit future
-firewall/network Module work rather than inferred from the internal vmbr1
-regression.
+The current reference architecture is IPv4-only. IPv6 forwarding and security
+policy will be handled in future firewall and network Module work; the internal
+`vmbr1` regression does not cover them.
 
 The reference topology includes a Controller on SERVERS and a client on
 SANDBOX. Addresses, hostnames, MACs, and leases belong in private acceptance
@@ -121,11 +120,12 @@ refused. `host apply` adds an absent `vmbr1` stanza with VLAN awareness and no
 untagged address or gateway, and adds the tagged `vmbr1.99` management
 interface with LAB return routes via `10.10.99.1`. It never rewrites `vmbr0`,
 changes the HOME address or default route, enables forwarding, or configures
-DHCP, DNS, firewall, guests, or switches. A compatible existing bridge needs
-`--adopt-existing-network`: it must be VLAN-aware with no configured
-addresses, gateway, or unknown interface directives. Runtime IPv6 link-local
-addresses alone are compatible; configured link-local, global IPv6, IPv4, and
-gateway routes remain conflicts.
+DHCP, DNS, firewall, guests, or switches.
+
+A compatible existing bridge needs `--adopt-existing-network`: it must be
+VLAN-aware with no configured addresses, gateway, or unknown interface
+directives. Runtime IPv6 link-local addresses alone are compatible; configured
+link-local, global IPv6, IPv4, and gateway routes remain conflicts.
 
 Boetticher owns `/etc/sysctl.d/70-boetticher-vmbr1.conf`, setting
 `net.ipv6.conf.vmbr1.disable_ipv6=1`, and a vmbr1-only
@@ -162,8 +162,10 @@ and identifies candidates only through stable `/dev/disk/by-id` paths;
 capacity, enumeration order, and `/dev/sdX` names are not identity. Only an
 empty, uniquely identified disk is eligible. Mounted, partitioned,
 LVM-backed, guest-used, Proxmox-used, changed, or ambiguous state fails
-closed. Apply creates no filesystem or mount, moves no guests, and writes the
-selected stable identity to `/etc/boetticher/lab.yml` only after successful
+closed.
+
+Apply creates no filesystem or mount, moves no guests, and writes the selected
+stable identity to `/etc/boetticher/lab.yml` only after successful
 verification. A conflicting or partial layout is never wiped automatically.
 Proxmox registers `boetticher-data` as an `lvmthin` store with
 `images,rootdir` content.
@@ -178,7 +180,7 @@ remains the recovery path if a storage step fails.
 
 `boetticher host status` is the single normal Host view. It reports:
 
-- Host trust and enrollment;
+- Host trust and enrolment;
 - Host configuration;
 - dedicated storage;
 - the internal network;

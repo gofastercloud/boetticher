@@ -37,7 +37,7 @@ description: Turn a clean Proxmox host into a useful, friendly, properly wired h
   </article>
   <article class="card card--feature">
     <div>
-      <h3>A little chemistry-show wink, not a costume party</h3>
+      <h3>A small chemistry-show wink</h3>
       <p>The name is a nod to breaking out the good gear. The aim is wonderfully ordinary: a homelab that feels considered, useful, and fun to come back to.</p>
     </div>
     <img src="{{ '/images/boetticher-cover.jpg' | relative_url }}" alt="Boetticher illustrated project mark">

@@ -18,9 +18,8 @@ There is no separate base or foundation object.
 
 ## First Host journey
 
-This page is the canonical operator journey. Run these commands on the
-Controller after installing the Controller payload (see
-[Install from a local payload](controller.html#install-from-a-local-payload)):
+Run these commands on the Controller after installing the Controller payload
+(see [Install from a local payload](controller.html#install-from-a-local-payload)):
 
 ```sh
 sudo boetticher controller bootstrap --operator pi --confirm-key-login
@@ -94,7 +93,7 @@ reference topology is `vmbr0` for management and a VLAN-aware `vmbr1` for VLANs
 it is not a Module.
 
 For existing user guests, see [operator-managed systems](operator-systems.md)
-for registration, bounded SERVERS policy, and recovery behavior.
+for registration, bounded SERVERS policy, and recovery behaviour.
 
 ## Host teardown and rebuild
 
@@ -140,28 +139,32 @@ sudo boetticher host reboot --with-guests --plan
 sudo boetticher host reboot --with-guests --yes
 ```
 
-Every `host upgrade` mode first refreshes the package indexes (`apt-get
-update`) and simulates `apt-get full-upgrade` as its preview. That refresh is
-the only change made before approval: `--plan`, or declining the interactive
-confirmation, installs, upgrades, or removes nothing. It lists every package change, highlights Proxmox and kernel packages,
-and predicts whether a reboot will be needed. A read-only repository preflight
-runs first: an enabled Proxmox enterprise repository without an active
-subscription is refused with guidance, and repositories are never rewritten
-during an upgrade. `--yes` runs the noninteractive full-upgrade Proxmox
+Every `host upgrade` mode starts with a read-only repository preflight: an
+enabled Proxmox enterprise repository without an active subscription stops with
+guidance, and repositories are never rewritten during an upgrade. It then
+refreshes the package indexes (`apt-get update`) and simulates
+`apt-get full-upgrade` as its preview. That refresh is the only change made
+before approval; `--plan`, or declining the interactive confirmation, installs,
+upgrades, or removes nothing. The preview lists every package change, marks
+Proxmox and kernel packages, and predicts whether a reboot will be needed.
+
+With `--yes`, `host upgrade` runs the noninteractive full-upgrade Proxmox
 recommends (`DEBIAN_FRONTEND=noninteractive`, keeping existing configuration
 files with `--force-confdef --force-confold`) in the transient systemd unit
-`boetticher-host-upgrade`, logging to `/var/log/boetticher-host-upgrade.log`, so
+`boetticher-host-upgrade`, logging to `/var/log/boetticher-host-upgrade.log` so
 a dropped SSH session cannot interrupt dpkg. The Controller waits up to 60
-minutes. A plan or upgrade that would remove core Proxmox packages is refused,
+minutes. Any plan or upgrade that would remove core Proxmox packages is refused,
 as is any run while a previous upgrade unit is active or the dpkg frontend lock
-is held. On success it reports the packages changed and whether a reboot is now
-required: the reboot marker, a changed package that needs a reboot (kernel,
-firmware, microcode, libc6, systemd), or a running kernel other than the
-`proxmox-boot-tool` pinned kernel, or the newest installed kernel when none is
-pinned. It never reboots. If the session is lost, the command reports the unit's
-live state. Each run prints a run ID, and the log ends with
-`BOETTICHER_UPGRADE_RESULT=<run ID>:success` or `:failed` when that run
-finishes; markers from other runs are ignored:
+is held.
+
+On success it reports the packages changed and whether a reboot is now
+required, checking the reboot marker, changed packages that need a reboot
+(kernel, firmware, microcode, libc6, systemd), and whether the running kernel
+differs from the `proxmox-boot-tool` pinned kernel (or the newest installed
+kernel when none is pinned). It never reboots. If the session drops, the
+command reports the unit's live state. Each run prints a run ID, and the log
+ends with `BOETTICHER_UPGRADE_RESULT=<run ID>:success` or `:failed` when that
+run finishes; markers from other runs are ignored:
 
 ```sh
 systemctl status boetticher-host-upgrade
@@ -169,22 +172,25 @@ grep BOETTICHER_UPGRADE_RESULT= /var/log/boetticher-host-upgrade.log
 ```
 
 Every `host reboot` mode refuses while a package upgrade is running or dpkg
-is locked. `host reboot --yes` still refuses while any guest exists. `--with-guests`
-reboots with guests present by relying on Proxmox's native `pve-guests.service`:
-guests stop in reverse startup order and guests with `onboot` enabled start in
-order afterwards. The reboot itself never stops or starts guests. The preview
-(`--plan`) is read-only and shows each guest's onboot and startup order, warning
-about running guests that will not start again and about a LAB gateway guest
-(`lab-firewall-01`) that Proxmox would not start first; `module firewall apply`
-restores its start order. The reboot is scheduled two seconds
-out so the request returns cleanly. A definite remote scheduling failure stops
-at once; after an SSH drop, a killed client, or a timeout only a new Host boot ID
-counts. The Controller waits up to 20 minutes for that new boot, probing the normal connection and
-then the HOME fallback read-only, because the firewall guest that routes the LAB
-path may still be starting. It then waits up to 10 minutes for guest startup and
-for the guest listing to settle, compares running guests with the state before the reboot, and reports whether the
-normal Host path has returned. A [registered system](operator-systems.md) that
-did not come back is named with a pointer to `host start-system`.
+is locked, and `host reboot --yes` still refuses while any guest exists.
+`--with-guests` reboots with guests present by relying on Proxmox's native
+`pve-guests.service`: guests stop in reverse startup order and guests with
+`onboot` enabled start in order afterwards. The reboot command never stops or
+starts guests itself. The preview (`--plan`) is read-only and shows each
+guest's onboot and startup order, warning about running guests that will not
+start again and about a LAB gateway guest (`lab-firewall-01`) that Proxmox
+would not start first (`module firewall apply` restores its start order).
+
+The reboot is scheduled two seconds out so the request returns cleanly. A
+definite remote scheduling failure stops at once; after an SSH drop, a killed
+client, or a timeout, only a new Host boot ID counts. The Controller waits up
+to 20 minutes for that new boot, probing the normal connection and then the
+HOME fallback read-only, because the firewall guest that routes the LAB path
+may still be starting. It then waits up to 10 minutes for guest startup and for
+the guest listing to settle, compares running guests with the state before the
+reboot, and reports whether the normal Host path has returned. Any
+[registered system](operator-systems.md) that did not come back is named with a
+pointer to `host start-system`.
 
 Reboot the Controller separately:
 

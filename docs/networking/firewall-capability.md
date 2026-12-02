@@ -113,9 +113,9 @@ the cleanup repair keeps lock ownership in the internal cleanup path and gives
 cancellation a fresh cleanup budget.
 
 Physical Blinkt/StreamDeck navigation, refresh, and unplug/replug checks were
-not executable through the available remote session. They remain **NOT
-TESTED**, so physical-peripheral acceptance is separate from the passing
-software and routed-packet gates.
+not executable through the available remote session. They remain `NOT TESTED`,
+so physical-peripheral acceptance is separate from the passing software and
+routed-packet gates.
 
 ## Packet acceptance
 
@@ -133,7 +133,7 @@ VLAN. Each fixture receives a static address selected from `.250-.254` after a
 bounded duplicate-address check and routes through its firewall gateway.
 Existing guests, ports, VLAN globals, physical interfaces, Host routes, and
 provider policy are not changed. No DHCP, DNS, NTP, VPN, physical trunking,
-packet capture, nmap scan, iperf benchmark, signed probe artifact, application
+packet capture, nmap scan, iperf benchmark, signed probe artefact, application
 PKI, or persisted evidence report is involved.
 
 The fixed expectations cover all six gateway checks; HTTPS egress from INFRA,

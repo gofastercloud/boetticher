@@ -47,7 +47,7 @@ recovery path, firewall, DNS, and DHCP accept `--home-recovery`; the order is in
 
 Capability status feeds the Controller status daemon through ordinary internal
 calls; module collection is single-flight off its event loop and bounded. How
-the Blinkt and StreamDeck present those facts is described once, in the
+the Blinkt and StreamDeck display those facts is covered in the
 [Controller guide](controller.html#status-daemon-and-peripherals).
 
 ## Firewall
@@ -168,17 +168,18 @@ boetticher module observability alerts pushover apply|status|test|remove
 `lab-monitor-01` LXC (VMID 120, VLAN 10) with retained metrics, logs, and
 observability state volumes. It owns VictoriaMetrics, VictoriaLogs, Grafana,
 Gatus, and the optional explicitly configured Bifrost/Holmes route. Monitoring,
-logging, and status page remain read-only facets; they have no independent
-lifecycle or runtime ownership. Holmes is configured under Monitoring, and
-`module monitoring ask` is the explicit nested monitoring operation.
-Teardown stops the whole owned guest and retains its data for a later apply.
-Apply provisions the public Caddy frontend and native collection paths. Live
-Controller/Host acceptance of that path remains `NOT TESTED`.
-Journal upload uses system trust and no client certificate; metrics use
-authenticated HTTPS paths through the fixed internal Caddy address. Ingest
-accepts only POST `/upload` from the three resolved collection sources and
-does not trust forwarded headers. Metrics paths are fixed per target and use
-Basic Auth; arbitrary upstream paths are denied.
+logging, and status page remain read-only facets with no independent lifecycle
+or runtime ownership. Holmes is configured under Monitoring, and
+`module monitoring ask` is the explicit nested monitoring operation. Teardown
+stops the whole owned guest and retains its data for a later apply.
+
+Apply provisions the public Caddy frontend and native collection paths; live
+Controller/Host acceptance of that path remains `NOT TESTED`. Journal upload
+uses system trust and no client certificate; metrics use authenticated HTTPS
+paths through the fixed internal Caddy address. Ingest accepts only POST
+`/upload` from the three resolved collection sources and does not trust
+forwarded headers. Metrics paths are fixed per target and use Basic Auth;
+arbitrary upstream paths are denied.
 
 `status` for observability, logging, monitoring, and status page shares one
 30-second read budget. It verifies guest ownership once, reads the guest state,
@@ -193,22 +194,23 @@ services active with healthy endpoints`) before proposing to preserve or
 reconcile the runtime; apply still compares the configuration digest before it
 skips work.
 
-When Holmes is enabled under Monitoring intent, the same LXC runs the pinned Holmes
-0.40 runner and the bounded incident service. Holmes can use only the local
-Prometheus-compatible VictoriaMetrics endpoint and VictoriaLogs endpoint.
+When Holmes is enabled under Monitoring intent, the same LXC runs the pinned
+Holmes 0.40 runner and the bounded incident service. Holmes can use only the
+local Prometheus-compatible VictoriaMetrics endpoint and VictoriaLogs endpoint.
 Bifrost is the sole model route at `127.0.0.1:4000/v1`; its separate
 `holmes-client-token` is the only credential Holmes and incident intake receive,
 and upstream provider keys remain Bifrost-only. Gatus alerts are accepted only
-on the loopback incident webhook; the private report UI is exposed through the
-existing Grafana session via Caddy forward-auth. `module monitoring incidents`
-lists, shows, and triggers one bounded read-only investigation. The queue is
-SQLite-backed, deduplicated, restart-recoverable, retained for 30 days, and
-capped at 100 terminal/current records. Each investigation is limited to one
-attempt, six tool rounds, five minutes, and the configured model alias.
-`module monitoring ask QUESTION` still requires normal operator approval before
-a model request that may incur charges. The runner is unprivileged and bounded,
-uses pinned localhost routes, and does not save transcripts. Kernel-level LXC
-egress containment remains `NOT TESTED`.
+on the loopback incident webhook, and the private report UI is exposed through
+the existing Grafana session via Caddy forward-auth.
+
+`module monitoring incidents` lists, shows, and triggers one bounded read-only
+investigation. The queue is SQLite-backed, deduplicated, restart-recoverable,
+retained for 30 days, and capped at 100 terminal/current records. Each
+investigation is limited to one attempt, six tool rounds, five minutes, and the
+configured model alias. `module monitoring ask QUESTION` still requires normal
+operator approval before a model request that may incur charges. The runner is
+unprivileged and bounded, uses pinned localhost routes, and does not save
+transcripts. Kernel-level LXC egress containment remains `NOT TESTED`.
 
 Pushover is an optional alert contact. `module observability alerts pushover
 apply` records the enabled state, title, and priority and may import a bounded
@@ -352,7 +354,7 @@ The managed firewall keeps inter-zone forwarding disabled for management
 access. Its owned rules allow TCP/22 from TRUSTED and the identity-bound
 Tailnet router to MGMT, plus TCP/22 from the resolved Controller SERVERS
 reservation to the Host at `10.10.99.5`. After the Host path is applied,
-re-enroll through the verified internal address to make it the active
+re-enrol through the verified internal address to make it the active
 Controller connection; the original HOME address and strict imported SSH trust
 remain the explicit recovery path.
 

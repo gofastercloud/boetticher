@@ -64,14 +64,15 @@ Proxmox timeout for a running guest and never escalates to a forced stop.
 Before either acts, the saved VMID, kind, guest name, MAC, and single SERVERS
 NIC must still match, the VMID must be in the user range, and product-owned
 guests are refused. A guest already in the requested state is a read-only
-no-op; any other state, such as a paused VM, is refused. `--plan` shows the
-identity, current state, and exact action and never mutates; `--yes` takes
-the shared mutation lock, runs the action, and waits up to 60 seconds for the
-guest's native status to report the requested state. Neither command changes
-`onboot` or startup order, so a stopped `onboot` guest starts again at the
-next Host boot. After `host reboot --with-guests`, a registered system that
-was running or set to start on boot but did not return is named with a
-pointer to `host start-system`.
+no-op; any other state, such as a paused VM, is refused.
+
+`--plan` shows the identity, current state, and exact action and never mutates;
+`--yes` takes the shared mutation lock, runs the action, and waits up to 60
+seconds for the guest's native status to report the requested state. Neither
+command changes `onboot` or startup order, so a stopped `onboot` guest starts
+again at the next Host boot. After `host reboot --with-guests`, a registered
+system that was running or set to start on boot but did not return is named
+with a pointer to `host start-system`.
 
 ## Example: print server
 
@@ -91,11 +92,12 @@ boetticher host unregister-system print-server --yes
 
 Boetticher permanently excludes guest creation, deletion, reconfiguration,
 updates, application installation, USB assignment, and backup ownership; it
-changes only power state, and only when asked. A TCP check proves only
-that the port answers; it does not prove printing, same-VLAN reachability, or
-IPv6 behavior. Omitting `--check` does not create monitoring. The operator
-must renew the DHCP lease in the guest after registration when it uses DHCP.
-If provider application fails, saved intent remains available: rerun
+changes only power state, and only when asked. A TCP check proves only that
+the port answers; it does not prove printing, same-VLAN reachability, or IPv6
+behaviour. Omitting `--check` does not create monitoring.
+
+Renew the DHCP lease in the guest after registration when it uses DHCP. If
+provider application fails, saved intent remains available: rerun
 `boetticher module dhcp apply --yes` (and `boetticher module dns apply --yes`
 when DNS also needs recovery), then rerun the same registration or
 unregistration command. Retrying an already absent removal reconciles the

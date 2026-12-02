@@ -4,7 +4,7 @@
   <a href="https://lab.davebarton.cc/"><img src="docs/images/boetticher-cover.jpg" alt="Boetticher: automated homelab builder" width="360"></a>
 </p>
 
-> Turn a clean Proxmox host into a proper little homelab—with networking, DNS,
+> Turn a clean Proxmox host into a proper little homelab, with networking, DNS,
 > monitoring, VPN egress, and the good bits already wired together.
 
 Boetticher is a small, opinionated builder for a single-node Proxmox lab. You
@@ -47,7 +47,7 @@ boetticher host status
 
 Host apply is idempotent, reports `No changes required.` once the Host is
 configured, and never accepts Host trust or erases a disk without exact
-operator approval. [Start here](docs/start.md) is the canonical journey,
+operator approval. [Start here](docs/start.md) walks through the full sequence,
 including approval boundaries, maintenance, teardown, and the Module order.
 
 For read-only Controller, Host, and guest patch preflight, see the [homelab maintenance guide](docs/maintenance.md). It reports package plans and backup evidence but does not apply updates or reboot.

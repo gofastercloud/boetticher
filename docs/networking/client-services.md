@@ -124,13 +124,14 @@ tests use one temporary VLAN namespace per zone, an exact veth/access port,
 and bounded cleanup. The DHCP test creates temporary, explicitly test-owned
 reservations for reservation-only scopes, uses a real DHCP client, and verifies
 allocation, gateway, DNS/domain/NTP options, reservation-only positive and
-unknown-client controls, and local naming. The DNS test uses static routed
-fixtures and does not require DHCP or NTP serving; it checks public recursion,
-configured local records, PTRs, aliases, and local negative answers where
-available. Failed transport, fixture setup, dead targets, malformed helper
-output, and missing positive controls are not successful denials. The
-`--cleanup-only --yes` form removes only the reserved client-test identities,
-records, processes, work files, namespaces, and veths.
+unknown-client controls, and local naming.
+
+The DNS test uses static routed fixtures and does not require DHCP or NTP
+serving; it checks public recursion, configured local records, PTRs, aliases,
+and local negative answers where available. Failed transport, fixture setup,
+dead targets, malformed helper output, and missing positive controls are not
+successful denials. The `--cleanup-only --yes` form removes only the reserved
+client-test identities, records, processes, work files, namespaces, and veths.
 
 The test does not claim DHCPv6, IPv6 policy, mDNS reflection, PXE/TFTP, DHCP
 relay, DoH/HTTPS bypass prevention, physical switch isolation, or Wi-Fi

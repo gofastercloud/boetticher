@@ -45,7 +45,7 @@ Only one target can be inspected per invocation.
 The helper lists registered backup archives for the selected guest or Host
 storage. Archive presence does not prove archive contents, freshness, or
 restorability. A software-only backup may exclude replaceable bulk data when
-that exclusion is explicit and authorized. Verify that the archive covers the
+that exclusion is explicit and authorised. Verify that the archive covers the
 boot/system disk and all state needed to reinstall and operate the software:
 package/runtime state, service and Compose definitions, persistent application
 configuration, databases, and required credential recovery references. Record
@@ -64,7 +64,7 @@ blocks an upgrade, and 2 when identity or a read-only check failed. --json
 emits one result with status, blocking lines, and the full report.
 
 The output retains a recovery HOLD and has no apply mode. Before any separately
-authorized package run, verify archive scope, free capacity, restore path,
+authorised package run, verify archive scope, free capacity, restore path,
 target identity, and recovery access.
 
 Unattended security patching is installed on the Controller (bootstrap), the
