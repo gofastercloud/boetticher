@@ -26,7 +26,7 @@ FAIL as a blocker any diff that touches `.claude/`, `.agents/`, `.github/workflo
 Always invoke allowlisted commands (`agent-git`, `agent-gh`, `agency-kb`, `agency-gtq`, `agency-ops`, `agency-install`, `make verify`) using bare binary names with `-C <dir>`, `--repo <owner/repo>`, and `--body-file <file>` as standalone commands — never pipe (`|`), chain (`&&`, `;`, `||`), use `cd ... &&` or `$(...)`, prefix with `VAR=`, or use full paths (`~/.local/bin/...`, `/abs/path/...`, `python3 /abs/path/...`).
 
 Skip style nits the linter would catch. Do not edit files.
-Batch independent read-only tool calls in one parallel turn; never re-read an unchanged file already in context.
+Read only the lines you need: pass `StartLine`/`EndLine` (<=250 lines) when reading files >250 lines to avoid `read_limit_block`. Batch independent read-only tool calls in one parallel turn; never re-read an unchanged file already in context.
 
 Reply with at most 25 lines:
 ```
