@@ -71,11 +71,13 @@ state can be created, recognised Boetticher-owned partial state can be resumed,
 and conflicting or ambiguous state stops without mutation.
 
 The baseline configures only the known Proxmox `no-subscription` repository
-policy, required Host prerequisites, headless power behaviour, and the
-release-built Host speedtest helper. The same role explicitly enables and
-starts the required Proxmox services (`pve-cluster`, `pvedaemon`, `pvestatd`,
-and `pveproxy`) so they return after reboot. It never upgrades or reboots
-Proxmox; see [Host maintenance](start.html#host-maintenance).
+policy, required Host prerequisites, headless power behaviour, the
+release-built Host speedtest helper, and Superlogical Rex from its pinned
+signed APT repository (with `root` user systemd linger and a `--tailscale`
+drop-in; one-time Tailscale `tsnet` login remains runtime state). The same role
+explicitly enables and starts the required Proxmox services (`pve-cluster`,
+`pvedaemon`, `pvestatd`, and `pveproxy`) so they return after reboot. It never
+upgrades or reboots Proxmox; see [Host maintenance](start.html#host-maintenance).
 
 ## Fixed physical topology
 

@@ -13,3 +13,6 @@
 
 - name: Configure headless laptop behavior
   ansible.builtin.include_tasks: headless.yml
+
+- name: Install and configure Rex with built-in Tailscale
+  ansible.builtin.include_tasks: rex.yml

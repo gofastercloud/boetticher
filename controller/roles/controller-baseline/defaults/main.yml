@@ -6,5 +6,7 @@ controller_go_root: "/opt/boetticher/toolchains/go{{ controller_go_version }}"
 controller_log2ram_size: "128M"
 controller_log2ram_key_fingerprint: "98B824A5FA7D3A10FDB225B7CA548A0A0312D8E6"
 controller_operator_user: "pi"
+controller_rex_channel: "preview"
+controller_rex_key_fingerprint: "E28636AC71905C6DDE40C1EDFAA6B80F641307A7"
 controller_blinkt_enabled: true
 controller_blinkt_gpiochip: 0

@@ -26,6 +26,9 @@
 - name: Configure the five-minute lab snapshot portal
   ansible.builtin.include_tasks: labviewer.yml
 
+- name: Install and configure Rex with built-in Tailscale
+  ansible.builtin.include_tasks: rex.yml
+
 - name: Apply handlers before log2ram installation
   ansible.builtin.meta: flush_handlers
 

@@ -1,0 +1,124 @@
+---
+- name: Resolve the configured controller operator account
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ controller_operator_user }}"
+
+- name: Record controller operator identifiers for Rex
+  ansible.builtin.set_fact:
+    controller_rex_uid: "{{ getent_passwd[controller_operator_user][1] }}"
+    controller_rex_gid: "{{ getent_passwd[controller_operator_user][2] }}"
+    controller_rex_home: "{{ getent_passwd[controller_operator_user][4] }}"
+
+- name: Ensure /etc/apt/keyrings exists for Rex
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Install the pinned Superlogical Rex repository key
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/files/rex-archive-keyring.gpg"
+    dest: /etc/apt/keyrings/rex-archive-keyring.gpg
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Configure the signed Superlogical Rex repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/rex.sources
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      Types: deb
+      URIs: https://pkgs.superlogical.com/rex/apt
+      Suites: {{ controller_rex_channel }}
+      Components: main
+      Architectures: arm64
+      Signed-By: /etc/apt/keyrings/rex-archive-keyring.gpg
+
+- name: Pin Rex to the Superlogical repository above Debian Perl rex
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/rex
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      Package: rex
+      Pin: origin pkgs.superlogical.com
+      Pin-Priority: 1001
+
+      Package: rex
+      Pin: release *
+      Pin-Priority: -1
+
+- name: Refresh package metadata for Rex
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 0
+    lock_timeout: 300
+
+- name: Install Rex from the Superlogical repository
+  ansible.builtin.apt:
+    name: rex
+    state: present
+    lock_timeout: 300
+
+- name: Remove legacy user-local Rex binary and unit files superseded by the APT package
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ controller_rex_home }}/.local/bin/rex"
+    - "{{ controller_rex_home }}/.config/systemd/user/rex.service"
+    - "{{ controller_rex_home }}/.config/systemd/user/rex.socket"
+  notify: restart controller rex
+
+- name: Enable systemd linger for the controller operator
+  ansible.builtin.command: "loginctl enable-linger {{ controller_operator_user }}"
+  args:
+    creates: "/var/lib/systemd/linger/{{ controller_operator_user }}"
+
+- name: Ensure the controller operator systemd user manager is running
+  ansible.builtin.systemd_service:
+    name: "user@{{ controller_rex_uid }}.service"
+    state: started
+
+- name: Create the Rex user systemd drop-in directory
+  ansible.builtin.file:
+    path: "{{ controller_rex_home }}/.config/systemd/user/rex.service.d"
+    state: directory
+    owner: "{{ controller_operator_user }}"
+    group: "{{ controller_rex_gid }}"
+    mode: '0755'
+
+- name: Configure Rex to run with built-in Tailscale
+  ansible.builtin.copy:
+    dest: "{{ controller_rex_home }}/.config/systemd/user/rex.service.d/10-tailscale.conf"
+    owner: "{{ controller_operator_user }}"
+    group: "{{ controller_rex_gid }}"
+    mode: '0644'
+    content: |
+      [Service]
+      ExecStart=
+      ExecStart=/usr/bin/rex server run --log-format text --tailscale
+  notify: restart controller rex
+
+- name: Enable and start the controller Rex user units
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    scope: user
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true
+  become_user: "{{ controller_operator_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ controller_rex_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ controller_rex_uid }}/bus"
+  loop:
+    - rex.socket
+    - rex.service
