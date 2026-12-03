@@ -1,0 +1,101 @@
+---
+- name: Ensure /etc/apt/keyrings exists for Rex
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Install the pinned Superlogical Rex repository key
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../files/rex-archive-keyring.gpg"
+    dest: /etc/apt/keyrings/rex-archive-keyring.gpg
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Configure the signed Superlogical Rex repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/rex.sources
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      Types: deb
+      URIs: https://pkgs.superlogical.com/rex/apt
+      Suites: {{ proxmox_rex_channel }}
+      Components: main
+      Architectures: amd64
+      Signed-By: /etc/apt/keyrings/rex-archive-keyring.gpg
+
+- name: Pin Rex to the Superlogical repository above Debian Perl rex
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/rex
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      Package: rex
+      Pin: origin pkgs.superlogical.com
+      Pin-Priority: 1001
+
+      Package: rex
+      Pin: release *
+      Pin-Priority: -1
+
+- name: Refresh package metadata for Rex
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 0
+    lock_timeout: 300
+
+- name: Install Rex from the Superlogical repository without upgrading the host
+  ansible.builtin.apt:
+    name: rex
+    state: present
+    lock_timeout: 300
+
+- name: Enable systemd linger for root
+  ansible.builtin.command: loginctl enable-linger root
+  args:
+    creates: /var/lib/systemd/linger/root
+
+- name: Ensure the root systemd user manager is running
+  ansible.builtin.systemd_service:
+    name: user@0.service
+    state: started
+
+- name: Create the Rex user systemd drop-in directory for root
+  ansible.builtin.file:
+    path: /root/.config/systemd/user/rex.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Configure Rex to run with built-in Tailscale
+  ansible.builtin.copy:
+    dest: /root/.config/systemd/user/rex.service.d/10-tailscale.conf
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Service]
+      ExecStart=
+      ExecStart=/usr/bin/rex server run --log-format text --tailscale
+  notify: restart proxmox rex
+
+- name: Enable and start the Proxmox Rex user units
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    scope: user
+    enabled: true
+    state: started
+    daemon_reload: true
+  environment:
+    XDG_RUNTIME_DIR: /run/user/0
+    DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/0/bus
+  loop:
+    - rex.socket
+    - rex.service

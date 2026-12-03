@@ -1,2 +1,4 @@
 ---
 proxmox_no_subscription_codename: "{{ ansible_facts.distribution_release }}"
+proxmox_rex_channel: "preview"
+proxmox_rex_key_fingerprint: "E28636AC71905C6DDE40C1EDFAA6B80F641307A7"

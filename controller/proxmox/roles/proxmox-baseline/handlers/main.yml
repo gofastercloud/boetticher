@@ -3,3 +3,13 @@
   ansible.builtin.systemd_service:
     name: systemd-logind.service
     state: reloaded
+
+- name: restart proxmox rex
+  ansible.builtin.systemd_service:
+    name: rex.service
+    scope: user
+    state: restarted
+    daemon_reload: true
+  environment:
+    XDG_RUNTIME_DIR: /run/user/0
+    DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/0/bus

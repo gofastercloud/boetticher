@@ -18,3 +18,15 @@
     name: boetticher-status.service
     state: restarted
     daemon_reload: true
+
+- name: restart controller rex
+  ansible.builtin.systemd_service:
+    name: rex.service
+    scope: user
+    state: restarted
+    daemon_reload: true
+  become: true
+  become_user: "{{ controller_operator_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ controller_rex_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ controller_rex_uid }}/bus"

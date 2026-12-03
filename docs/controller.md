@@ -35,9 +35,9 @@ owned by `/etc/boetticher/lab.yml`.
 ## Install from a local payload
 
 The maintainer payload contains a prebuilt ARM64 `boetticher` binary, its
-private Ansible playbook and roles, the pinned Azlux public key, an installer,
-and `SHA256SUMS`. It contains no site, credential, appliance, or
-workstation-cache data.
+private Ansible playbook and roles, the pinned Azlux and Superlogical Rex
+public keys, an installer, and `SHA256SUMS`. It contains no site, credential,
+appliance, or workstation-cache data.
 
 Build it from a checkout with the pinned Go 1.26.10 toolchain
 (`BOETTICHER_GO_BIN` selects it if `go` on `PATH` is another version) and the
@@ -597,8 +597,12 @@ Host upgrades and reboots are covered in
 
 The pinned inputs are [Raspberry Pi OS](https://www.raspberrypi.com/documentation/computers/os.html)
 Debian 13/Trixie ARM64, [Go 1.26.10](https://go.dev/dl/),
-[Ansible Core 2.19.11](https://pypi.org/project/ansible-core/2.19.11/), and
-[Azlux log2ram](https://github.com/azlux/log2ram). The Go archive checksum and
-Ansible pin are recorded in the repository; the Azlux archive key is shipped as
-a public runtime asset. No alternate workstation, TUI, kiosk, or external
-Companion bootstrap path is supported.
+[Ansible Core 2.19.11](https://pypi.org/project/ansible-core/2.19.11/),
+[Azlux log2ram](https://github.com/azlux/log2ram), and
+[Superlogical Rex](https://www.superlogical.com/rex/docs/linux/installation)
+(`preview` APT channel, pinned above Debian's Perl `rex` package, with user
+systemd linger and a `--tailscale` drop-in; one-time Tailscale `tsnet` login
+remains runtime state under `~/.local/state/rex/`). The Go archive checksum and
+Ansible pin are recorded in the repository; the Azlux and Superlogical Rex
+archive keys are shipped as public runtime assets. No alternate workstation,
+TUI, kiosk, or external Companion bootstrap path is supported.
